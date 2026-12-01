@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deutsch Trainer – 3. Klasse</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.5 ui-rounded,"Trebuchet MS",system-ui,sans-serif;background:linear-gradient(#d6e6ff,#86b4ff 45%,#3d78d8) fixed;color:#0b1f4b}
+#bar{position:sticky;top:0;z-index:9;background:#0b1f4b;color:#fff;padding:8px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:15px}
+#pb{flex:1;min-width:120px;height:12px;background:#27458a;border-radius:9px;overflow:hidden}#pf{height:100%;width:0;background:#5fd0ff;transition:width .4s}
+main{max-width:860px;margin:0 auto;padding:12px}
+.card{background:#0b1f4b;color:#eef4ff;border-radius:22px;padding:22px;margin:22px 0;box-shadow:0 8px 24px #0b1f4b55}
+h1{font-size:2.1em;margin:.2em 0}h2{margin:0 0 8px;font-size:1.5em}
+.intro{background:#16346e;border-radius:14px;padding:12px 16px;margin:10px 0}
+.intro p{margin:.4em 0}
+button{background:#2f80ff;color:#fff;border:0;border-radius:12px;padding:10px 16px;font:inherit;cursor:pointer;margin:3px}
+button:hover{background:#1a68e0}button:disabled{opacity:.6;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd54a}
+.q{background:#e8f1ff;color:#0b1f4b;border-radius:14px;padding:12px 16px;margin:10px 0}
+.q button{background:#2f80ff}.q.done button.o{background:#9db7e0}
+.q button.right{background:#1fa463!important}.q button.wrong{background:#d9534f!important}
+.qt{font-weight:700;margin:.2em 0}
+input,textarea,select{font:inherit;padding:8px;border-radius:10px;border:2px solid #9db7e0;max-width:100%}
+textarea{width:100%;min-height:130px}
+.fb{margin:.3em 0;min-height:1.2em}.fb.ok{color:#0c7a45;font-weight:700}.fb.no{color:#b3261e;font-weight:700}
+.chip{display:inline-block;background:#fff;color:#0b1f4b;border:2px solid #2f80ff;border-radius:20px;padding:4px 12px;margin:3px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:10px 0}
+.vc{background:#e8f1ff;color:#0b1f4b;border-radius:14px;padding:10px;text-align:center}.vc .em{font-size:2.4em}.vc small{display:block}
+table{border-collapse:collapse;width:100%;background:#e8f1ff;color:#0b1f4b;border-radius:10px;overflow:hidden;font-size:16px}
+th,td{padding:6px 8px;border-bottom:1px solid #b9d0f5;text-align:left}th{background:#2f80ff;color:#fff}
+.tw{overflow-x:auto}.e{color:#d6336c}.st{color:#e8590c}
+.bar{background:#27458a;border-radius:9px;height:16px;overflow:hidden}.bar i{display:block;height:100%;background:#5fd0ff}
+.after{display:none;background:#16346e;border-radius:12px;padding:10px 16px;margin:10px 0}
+.txt{background:#e8f1ff;color:#0b1f4b;border-radius:14px;padding:12px 16px}
+a.t{color:#9fd0ff;margin-right:10px}
+@media(max-width:560px){body{font-size:16px}.card{padding:14px}}
+@media print{#bar,button{display:none}}
+</style></head><body>
+<div id="bar"><b>🇦🇹 Deutsch Trainer</b><div id="pb"><div id="pf"></div></div><span id="st1"></span><span id="bd"></span></div>
+<main id="main"></main>
+<script>
+const $=(s,e=document)=>e.querySelector(s);
+function h(t,a={},...k){const e=document.createElement(t);for(const x in a){if(x=='class')e.className=a[x];else if(x.startsWith('on'))e[x]=a[x];else e.setAttribute(x,a[x])}k.flat().forEach(c=>e.append(c&&c.nodeType?c:document.createTextNode(c)));return e}
+let R={};try{R=JSON.parse(localStorage.getItem('dz1')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('dz1',JSON.stringify(R))}catch(e){}};
+const rec=(id,c,q,p,m)=>{R[id]={c,q,p,m};save();upd()};
+const PR=['Super gemacht!','Sehr gut!','Weiter so!','Toll!','Du wirst immer besser!'];
+const norm=s=>s.toLowerCase().replace(/[.!?,]/g,'').replace(/\s+/g,' ').trim();
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const m=(c,q,o,a,e)=>({t:'mc',c,q,o,a,e}),f=(c,q,a,e)=>({t:'fill',c,q,a,e}),od=(c,w,e,alt)=>({t:'ord',c,w,e,alt});
+const TF=['richtig','falsch'];
+
+function Q(id,q,cb){
+ const box=h('div',{class:'q'}),fb=h('p',{class:'fb'}),lab=q.q||'Bringe die Wörter in die richtige Reihenfolge:';
+ box.append(h('p',{class:'qt'},lab));
+ const fin=(ok,ans)=>{rec(id,q.c,lab,ok?1:0,1);fb.className='fb '+(ok?'ok':'no');
+  fb.textContent=ok?PR[Math.floor(Math.random()*5)]+' '+(q.e||''):'Noch nicht ganz. Richtig ist: '+ans+'. '+(q.e||'');box.classList.add('done');cb&&cb()};
+ if(q.t=='mc'){q.o.forEach((o,i)=>{const b=h('button',{class:'o'},o);b.onclick=()=>{if(box.classList.contains('done'))return;
+   box.querySelectorAll('.o').forEach((x,j)=>{x.classList.add(j==q.a?'right':(j==i?'wrong':''))});fin(i==q.a,q.o[q.a])};box.append(b)})}
+ else if(q.t=='fill'){const i=h('input',{placeholder:'Antwort',autocomplete:'off'}),b=h('button',{},'Prüfen');
+  const go=()=>{if(box.classList.contains('done')||!i.value.trim())return;i.disabled=true;b.disabled=true;fin(q.a.split('|').some(a=>norm(a)==norm(i.value)),q.a.split('|')[0])};
+  b.onclick=go;i.onkeydown=e=>{if(e.key=='Enter')go()};box.append(i,b)}
+ else{const pool=h('div'),line=h('div',{style:'min-height:42px;border-bottom:2px dashed #2f80ff;margin:6px 0'}),b=h('button',{},'Prüfen');
+  const ch=(w,from,to)=>{const c=h('span',{class:'chip'},w);c.onclick=()=>{if(!box.classList.contains('done'))(c.parentNode==from?to:from).append(c)};return c};
+  shuf(q.w).forEach(w=>pool.append(ch(w,pool,line)));
+  b.onclick=()=>{if(box.classList.contains('done'))return;const s=[...line.children].map(x=>x.textContent).join(' ');
+   fin([q.w.join(' ')].concat(q.alt||[]).includes(s),q.w.join(' '))};box.append(pool,line,b)}
+ box.append(fb);return box}
+
+const S=[];let TOT=0;
+function sec(id,title,intro,qs,extra,reroll){
+ const el=h('section',{class:'card',id}),n=qs?qs().length:0,cnt=h('span',{style:'float:right;font-size:14px'});
+ el.append(cnt,h('h2',{},title));const d=h('div',{class:'intro'});d.innerHTML=intro;el.append(d);
+ if(extra)el.append(extra);
+ if(qs){const c=h('div');el.append(c);const draw=()=>{c.innerHTML='';qs().forEach((q,i)=>c.append(Q(id+i,q,upd)))};draw();
+  if(reroll)el.append(h('button',{onclick:draw},'🔄 Neue Übung'))}
+ $('#main').append(el);TOT+=n;
+ S.push({id,title,el,cnt,ids:qs?Array.from({length:n},(_,i)=>id+i):null});return el}
+
+/* ---------- Daten ---------- */
+const N={
+'Schule 🏫':`🧑‍🏫|der|Lehrer|teacher|Lehrer|Der Lehrer erklärt die Aufgabe.
+🎒|die|Schultasche|school bag|Schultaschen|Meine Schultasche ist schwer.
+📓|das|Heft|exercise book|Hefte|Das Heft liegt auf dem Tisch.
+✏️|der|Bleistift|pencil|Bleistifte|Ich schreibe mit einem Bleistift.
+⏰|die|Pause|break|Pausen|In der Pause spielen wir.
+📝|die|Hausaufgabe|homework|Hausaufgaben|Die Hausaufgabe ist leicht.`,
+'Familie und Freunde 👨‍👩‍👧':`👩|die|Mutter|mother|Mütter|Meine Mutter kocht gern.
+👨|der|Vater|father|Väter|Mein Vater fährt Auto.
+👦|der|Bruder|brother|Brüder|Mein Bruder ist sieben Jahre alt.
+👧|die|Schwester|sister|Schwestern|Meine Schwester malt gern.
+👵|die|Großmutter|grandmother|Großmütter|Meine Großmutter backt Kuchen.
+🧑‍🤝‍🧑|der|Freund|friend|Freunde|Mein Freund spielt gerne Fußball.`,
+'Hobbys und Sport ⚽':`⚽|der|Fußball|football|Fußbälle|Wir spielen mit dem Fußball.
+🚲|das|Fahrrad|bike|Fahrräder|Ich fahre mit dem Fahrrad.
+🎸|die|Gitarre|guitar|Gitarren|Er spielt Gitarre.
+🏊|das|Schwimmbad|swimming pool|Schwimmbäder|Im Schwimmbad ist es warm.
+🏆|der|Pokal|trophy|Pokale|Das Team gewinnt den Pokal.
+🎨|das|Bild|picture|Bilder|Ich male ein Bild.`,
+'Weihnachten 🎄':`🎄|der|Weihnachtsbaum|Christmas tree|Weihnachtsbäume|Der Weihnachtsbaum glitzert.
+🎁|das|Geschenk|present|Geschenke|Ich bekomme ein Geschenk.
+🕯️|die|Kerze|candle|Kerzen|Die Kerze brennt.
+⭐|der|Stern|star|Sterne|Ein Stern hängt am Baum.
+🍪|das|Plätzchen|cookie|Plätzchen|Wir backen Plätzchen.
+📜|der|Wunschzettel|wish list|Wunschzettel|Ich schreibe einen Wunschzettel.`,
+'Essen und Trinken 🍎':`🍎|der|Apfel|apple|Äpfel|Der Apfel ist rot.
+🍞|das|Brot|bread|Brote|Ich esse Brot mit Käse.
+🍌|die|Banane|banana|Bananen|Die Banane ist gelb.
+🍓|die|Erdbeere|strawberry|Erdbeeren|Erdbeeren schmecken süß.
+🥐|das|Brötchen|bread roll|Brötchen|Zum Frühstück esse ich ein Brötchen.
+🥕|die|Karotte|carrot|Karotten|Die Karotte ist gesund.`,
+'Tiere 🐶':`🐶|der|Hund|dog|Hunde|Der Hund läuft im Park.
+🐱|die|Katze|cat|Katzen|Die Katze schläft.
+🐴|das|Pferd|horse|Pferde|Das Pferd ist groß.
+🐰|der|Hase|rabbit|Hasen|Der Hase frisst Karotten.
+🐦|der|Vogel|bird|Vögel|Der Vogel singt.
+🐭|die|Maus|mouse|Mäuse|Die Maus ist klein.`};
+const V=`machen|make|machst|macht|hat gemacht|machte
+spielen|play|spielst|spielt|hat gespielt|spielte
+lernen|learn|lernst|lernt|hat gelernt|lernte
+kochen|cook|kochst|kocht|hat gekocht|kochte
+malen|paint|malst|malt|hat gemalt|malte
+besuchen|visit|besuchst|besucht|hat besucht|besuchte
+lesen|read|liest|liest|hat gelesen|las
+schreiben|write|schreibst|schreibt|hat geschrieben|schrieb
+sprechen|speak|sprichst|spricht|hat gesprochen|sprach
+essen|eat|isst|isst|hat gegessen|aß
+trinken|drink|trinkst|trinkt|hat getrunken|trank
+sehen|see|siehst|sieht|hat gesehen|sah
+nehmen|take|nimmst|nimmt|hat genommen|nahm
+geben|give|gibst|gibt|hat gegeben|gab
+finden|find|findest|findet|hat gefunden|fand
+treffen|meet|triffst|trifft|hat getroffen|traf
+helfen|help|hilfst|hilft|hat geholfen|half
+singen|sing|singst|singt|hat gesungen|sang
+vergessen|forget|vergisst|vergisst|hat vergessen|vergaß
+gewinnen|win|gewinnst|gewinnt|hat gewonnen|gewann
+schlafen|sleep|schläfst|schläft|hat geschlafen|schlief
+gehen|go|gehst|geht|ist gegangen|ging
+kommen|come|kommst|kommt|ist gekommen|kam
+fahren|drive, go|fährst|fährt|ist gefahren|fuhr
+laufen|run|läufst|läuft|ist gelaufen|lief
+schwimmen|swim|schwimmst|schwimmt|ist geschwommen|schwamm
+bleiben|stay|bleibst|bleibt|ist geblieben|blieb
+aufstehen|get up|stehst auf|steht auf|ist aufgestanden|stand auf
+einkaufen|shop|kaufst ein|kauft ein|hat eingekauft|kaufte ein
+anrufen|call|rufst an|ruft an|hat angerufen|rief an`.split('\n').map(l=>l.split('|'));
+const pick=(a,n,o=0)=>Array.from({length:n},(_,i)=>a[(i*7+o)%a.length]);
+const ns=V.filter(v=>!v[2].includes(' ')),part=v=>v[4].split(' ')[1];
+const ADJ=[['glücklich','happy'],['traurig','sad'],['aufgeregt','excited'],['müde','tired'],['stolz','proud'],['nervös','nervous'],['überrascht','surprised'],['zufrieden','content']];
+
+/* ---------- Dashboard ---------- */
+$('#main').append(h('section',{class:'card',id:'start'},h('h1',{},'Willkommen! 👋'),
+ h('div',{class:'intro'},h('p',{},'Hier übst du Deutsch: Wörter, Verben, Vergangenheit, Lesen, Hören, Sprechen und Schreiben. Scrolle nach unten. Wenn du etwas falsch machst, ist das nicht schlimm – du lernst dabei!'),
+ h('p',{id:'badges'}),h('p',{id:'toc'})),
+ h('button',{onclick:()=>{if(confirm('Wirklich alles neu starten?')){R={};save();location.reload()}}},'🔁 Neu starten')));
+
+/* ---------- Wortschatz ---------- */
+let k=0;
+for(const t in N){k++;const L=N[t].split('\n').map(l=>l.split('|'));
+ const g=h('div',{class:'grid'});L.forEach(w=>{const c=h('div',{class:'vc'});c.innerHTML=`<div class=em>${w[0]}</div><b>${w[1]} ${w[2]}</b><small>${w[3]}</small><small>Mehrzahl: die ${w[4]}</small><small><i>${w[5]}</i></small>`;g.append(c)});
+ sec('w'+k,'Wortschatz: '+t,'<p>Lerne die Wörter mit Artikel (<b>der, die, das</b>). Sprich sie laut!</p>',()=>[0,2,4].map(i=>m('V',`Welcher Artikel passt? ___ ${L[i][2]}`,['der','die','das'],['der','die','das'].indexOf(L[i][1]),`Es heißt: ${L[i][1]} ${L[i][2]}.`)).concat([1,3,5].map(i=>f('V',`${L[i][1]} ${L[i][2]} – Mehrzahl: die ___`,L[i][4],`Die Mehrzahl: die ${L[i][4]}.`))),g)}
+sec('adj','Gefühle und Adjektive','<p>'+ADJ.map(a=>`<span class=chip>${a[0]} = ${a[1]}</span>`).join('')+'</p><p>Beispiel: Ich bin <b>glücklich</b>, weil ich ein Geschenk bekomme.</p>',()=>pick(ADJ,5,1).map((a,i)=>{const o=[a[1],ADJ[(ADJ.indexOf(a)+2)%8][1],ADJ[(ADJ.indexOf(a)+4)%8][1],ADJ[(ADJ.indexOf(a)+6)%8][1]];const r=o.splice(0,1)[0];o.splice(i%4,0,r);return m('V',`Was bedeutet „${a[0]}“?`,o,i%4,`${a[0]} = ${a[1]}`)}));
+
+/* ---------- Verben ---------- */
+const tbl=h('div',{class:'tw'});tbl.innerHTML='<table><tr><th>Infinitiv</th><th>English</th><th>du</th><th>er/sie/es</th><th>Perfekt (er)</th><th>Präteritum (er)</th></tr>'+V.map(v=>`<tr><td><b>${v[0]}</b></td><td>${v[1]}</td><td>${v[2]}</td><td>${v[3]}</td><td>${v[4]}</td><td>${v[5]}</td></tr>`).join('')+'</table>';
+sec('inf','Verben: Infinitiv und Bedeutung','<p>Der <b>Infinitiv</b> ist die Grundform: machen, spielen, gehen. Die Tabelle zeigt auch Präsens, Perfekt und Präteritum.</p><p>Beispiel: <i>machen</i> – Ich mache Hausaufgaben. – Ich habe Hausaufgaben gemacht.</p>',()=>pick(V,6,2).map((v,i)=>{const j=V.indexOf(v),o=[V[(j+5)%30][1],V[(j+11)%30][1],V[(j+17)%30][1]];o.splice(i%4,0,v[1]);return m('VB',`Was bedeutet „${v[0]}“?`,o,i%4,`${v[0]} = ${v[1]}`)}),tbl);
+const pr=(inf,stem,es)=>`<tr><td>ich</td><td>${stem}<b class=e>${es[0]}</b></td><td>du</td><td>${stem}<b class=e>${es[1]}</b></td></tr>`;
+sec('pra','Präsens: Verben konjugieren','<p>Das Verb bekommt eine <b class=e>Endung</b>. Beispiel <b>machen</b> (Stamm: <b>mach</b>):</p><div class=tw><table><tr><th>ich</th><th>du</th><th>er/sie/es</th><th>wir</th><th>ihr</th><th>sie/Sie</th></tr><tr><td>mach<b class=e>e</b></td><td>mach<b class=e>st</b></td><td>mach<b class=e>t</b></td><td>mach<b class=e>en</b></td><td>mach<b class=e>t</b></td><td>mach<b class=e>en</b></td></tr></table></div><p><b>Achtung, Vokalwechsel</b> bei du und er: fahren → du f<b class=st>ä</b>hrst; lesen → du l<b class=st>ie</b>st; sprechen → du spr<b class=st>i</b>chst; essen → du <b class=st>i</b>sst; sehen → du s<b class=st>ie</b>hst; nehmen → du n<b class=st>imm</b>st; schlafen → du schl<b class=st>ä</b>fst; laufen → du l<b class=st>äu</b>fst.</p><p><b>sein</b>: ich bin, du bist, er ist, wir sind, ihr seid, sie sind.<br><b>haben</b>: ich habe, du hast, er hat, wir haben, ihr habt, sie haben.</p>',()=>[f('VB','Ich ___ (sein) müde.','bin'),f('VB','Du ___ (haben) einen Hund.','hast'),f('VB','Er ___ (fahren) nach Wien.','fährt','fahren → er fährt'),f('VB','Du ___ (lesen) ein Buch.','liest','lesen → du liest'),f('VB','Ihr ___ (machen) die Hausaufgaben.','macht'),f('VB','Du ___ (schlafen) lange.','schläfst'),f('VB','Wir ___ (spielen) im Park.','spielen'),m('VB','Welcher Satz ist falsch?',['Er liest ein Buch.','Du fährst nach Wien.','Du lest ein Buch.','Sie hat Hunger.'],2,'Richtig: Du liest ein Buch.')]);
+const MOD=[['können','kann','kannst','kann','können','könnt','können'],['müssen','muss','musst','muss','müssen','müsst','müssen'],['wollen','will','willst','will','wollen','wollt','wollen'],['dürfen','darf','darfst','darf','dürfen','dürft','dürfen'],['sollen','soll','sollst','soll','sollen','sollt','sollen'],['mögen','mag','magst','mag','mögen','mögt','mögen']];
+sec('mod','Modalverben','<p>Das Modalverb steht an Position 2, das zweite Verb steht am Ende: Ich <b>kann</b> gut <b>schwimmen</b>.</p><div class=tw><table><tr><th>Verb</th><th>ich</th><th>du</th><th>er/sie/es</th><th>wir</th><th>ihr</th><th>sie/Sie</th></tr>'+MOD.map(r=>'<tr><td><b>'+r.join('</td><td>')+'</td></tr>').join('')+'</table></div>',()=>[f('VB','Ich ___ gut schwimmen. (können)','kann'),f('VB','Du ___ Hausaufgaben machen. (müssen)','musst'),f('VB','___ ich auf die Toilette gehen? (dürfen)','Darf'),f('VB','Wir ___ ein Eis essen. (wollen)','wollen'),f('VB','Er ___ Pizza. (mögen)','mag'),f('VB','Ihr ___ leise sein. (sollen)','sollt')]);
+const grp=(fn)=>V.filter(fn).map(v=>`<span class=chip>${v[0]} → ${v[4]}</span>`).join('');
+sec('per','Perfekt: haben oder sein?','<p>Perfekt = <b>haben / sein</b> (Position 2) + <b>Partizip II</b> (am Ende). Beispiel: Ich <b>habe</b> Fußball <b>gespielt</b>. Ich <b>bin</b> zur Schule <b>gegangen</b>.</p><p><b>Regelmäßig: ge + Stamm + t</b> – ' +grp(v=>v[4].startsWith('hat')&&v[4].endsWith('t')&&!['besuchen','einkaufen','anrufen'].includes(v[0]))+'</p><p><b>Unregelmäßig: ge + Stamm + en</b> (oft anderer Vokal) – '+grp(v=>v[4].startsWith('hat')&&v[4].endsWith('en')&&!['anrufen','vergessen'].includes(v[0]))+'</p><p><b>Mit sein</b> (oft Bewegung oder Veränderung) – '+grp(v=>v[4].startsWith('ist')&&v[0]!='aufstehen')+'</p><p><b>Trennbar:</b> das <i>ge</i> steht in der Mitte – aufstehen → ist auf<b>ge</b>standen, einkaufen → hat ein<b>ge</b>kauft, anrufen → hat an<b>ge</b>rufen.</p><p><b>Ausnahmen:</b> besuchen → hat besucht und vergessen → hat vergessen (kein ge- bei be-, ver-). schlafen → hat geschlafen (haben, obwohl wir bleiben!). bleiben → ist geblieben (sein, Ausnahme).</p>',()=>[...pick(V,8,1).map(v=>m('VB',`Perfekt von „${v[0]}“: haben oder sein?`,['haben','sein'],v[4].startsWith('hat')?0:1,`Richtig: ${v[4]}.`)),...pick(V,6,3).map(v=>f('VB',`Partizip II von „${v[0]}“ (Ich habe/bin ___)`,part(v),`${v[0]} → ${v[4]}.`)),
+ ...[['Ich ___ Fußball ___. (spielen)','habe gespielt'],['Ich ___ Hausaufgaben ___. (machen)','habe gemacht'],['Ich ___ zur Schule ___. (gehen)','bin gegangen'],['Ich ___ nach Wien ___. (fahren)','bin gefahren'],['Ich ___ einen Apfel ___. (essen)','habe gegessen'],['Ich ___ ein Buch ___. (lesen)','habe gelesen'],['Ich ___ meinen Freund ___. (treffen)','habe getroffen'],['Ich ___ früh ___. (aufstehen)','bin aufgestanden']].map(x=>f('VB',x[0],x[1],'Perfekt: Ich '+x[1]+'.')),
+ m('VB','Welcher Satz ist falsch?',['Sie hat gegessen.','Ich bin Fußball gespielt.','Wir sind gefahren.','Er hat gelesen.'],1,'Richtig: Ich habe Fußball gespielt.')]);
+sec('prt','Präteritum: war, hatte und mehr','<p>Das Präteritum hören und lesen wir oft in Geschichten. Wichtig: <b>sein → war</b>, <b>haben → hatte</b>.</p><div class=tw><table><tr><th></th><th>ich</th><th>du</th><th>er/sie/es</th><th>wir</th><th>ihr</th><th>sie</th></tr><tr><td>sein</td><td>war</td><td>warst</td><td>war</td><td>waren</td><td>wart</td><td>waren</td></tr><tr><td>haben</td><td>hatte</td><td>hattest</td><td>hatte</td><td>hatten</td><td>hattet</td><td>hatten</td></tr></table></div><p>gehen → ging, kommen → kam, sehen → sah, finden → fand, geben → gab, nehmen → nahm, fahren → fuhr, lesen → las.</p><p>Gestern <b>war</b> ich in der Schule. Früher <b>hatte</b> ich einen Hund. Letzte Woche <b>ging</b> ich mit meinem Freund in den Park.</p>',()=>[f('VB','Gestern ___ ich in der Schule. (sein)','war'),f('VB','Früher ___ ich einen Hund. (haben)','hatte'),f('VB','Letzte Woche ___ ich in den Park. (gehen)','ging'),f('VB','Er ___ ein Buch. (lesen)','las'),f('VB','Sie ___ nach Wien. (fahren)','fuhr'),f('VB','Wir ___ in der Pause im Hof. (sein)','waren'),...pick(ns,3,4).map(v=>f('VB',`Er ___ (${v[0]}) – Präteritum`,v[5],`${v[0]} → er ${v[5]}`))]);
+sec('drill','Verbtraining','<p>Gemischte Übungen: Präsens, Perfekt und Präteritum. Mit „Neue Übung“ bekommst du immer neue Verben!</p>',()=>shuf(V).slice(0,10).map((v,i)=>{const s=ns.includes(v);const t=i%4;
+ return t==0&&s?f('VB',`Du ___ (${v[0]}).`,v[2]):t==1?m('VB',`Perfekt von „${v[0]}“: haben oder sein?`,['haben','sein'],v[4].startsWith('hat')?0:1,`Richtig: ${v[4]}.`):t==2||!s?f('VB',`Partizip II von „${v[0]}“`,part(v),`${v[0]} → ${v[4]}.`):f('VB',`Er ___ (${v[0]}) – Präteritum`,v[5])}),null,true);
+sec('story','Geschichte: Mein Samstag','<p>Setze das Partizip II ein. Alle Sätze stehen im Perfekt.</p>',()=>[['Am Samstag bin ich um acht Uhr ___. (aufstehen)','aufgestanden'],['Ich habe Brot mit Käse ___. (essen)','gegessen'],['Dann bin ich mit dem Fahrrad zu Paul ___. (fahren)','gefahren'],['Wir haben Fußball ___. (spielen)','gespielt'],['Am Abend habe ich einen Film ___. (sehen)','gesehen']].map(x=>f('VB',x[0],x[1])));
+
+/* ---------- Grammatik & Rechtschreibung ---------- */
+sec('gram','Sätze bauen und Grammatik','<p>Im Aussagesatz steht das <b>Verb an Position 2</b>: Heute <b>gehe</b> ich in die Schule. Fragen: <b>Wer? Was? Wo? Wann? Warum?</b> Verneinung: <b>nicht</b> (Verb/Adjektiv), <b>kein</b> (Nomen). Verbinder: <b>und, aber, dann</b> und <b>weil</b> (danach steht das Verb am Ende).</p><p>Einzahl – Mehrzahl: das Kind – die Kinder, das Buch – die Bücher, die Blume – die Blumen.</p>',()=>[
+ od('G',['Heute','gehe','ich','in','die','Schule'],'Das Verb steht an Position 2.',['Ich gehe heute in die Schule']),
+ od('G',['Am Wochenende','gehe','ich','mit Freunden','ins Kino'],'Das Verb steht an Position 2.',['Ich gehe am Wochenende mit Freunden ins Kino','Ich gehe mit Freunden am Wochenende ins Kino']),
+ od('G',['Ich','bin','müde,','weil','ich','spät','ins Bett','gegangen','bin'],'Nach „weil“ steht das Verb am Ende.'),
+ m('G','Welcher Satz ist richtig?',['Heute ich gehe in die Schule.','Heute gehe ich in die Schule.','Ich heute gehe in die Schule.'],1,'Verb an Position 2.'),
+ f('G','___ ist dein Freund? – Das ist Paul. (Wer / Wo / Wann)','Wer'),
+ f('G','Ich habe ___ Hund. (nicht / kein)','keinen','Bei Nomen: kein. Hier: einen Hund → keinen Hund.'),
+ f('G','Ich bin heute ___ müde. (nicht / kein)','nicht'),
+ f('G','Ich bleibe zu Hause, ___ ich krank bin. (weil / und)','weil'),
+ m('G','Plural von „das Buch“:',['Buchs','Bücher','Buche'],1,'das Buch – die Bücher.'),
+ m('G','Plural von „die Katze“:',['Katzen','Katzer','Katze'],0,'die Katze – die Katzen.'),
+ m('G','Welches Wort gehört zur Wortfamilie von „spielen“?',['der Lehrer','die Spinne','der Spieler'],2,'spielen – das Spiel – der Spieler.'),
+ m('G','Die Katze macht …',['wau-wau','miau','tick-tack'],1,'Tonwort: miau.'),
+ m('G','Ein Tonwort für die Uhr ist …',['klingeling','tick-tack','plitsch-platsch'],1,'Die Uhr macht tick-tack.'),
+ f('G','Ich ___, dass Fußball toll ist. (glauben)','glaube','Meinung: Ich glaube, dass …'),
+ m('G','Welche Silbe betonen wir bei „Lehrerin“?',['Leh-','-re-','-rin'],0,'Meist betonen wir die erste Silbe: LEH-re-rin.')]);
+sec('spell','Rechtschreibung: Nomen, Umlaute und ß','<p>Alle <b>Nomen</b> schreiben wir <b>groß</b>: der Hund, die Schule. Umlaute: <b>ä ö ü</b> – der Apfel – die Äpfel, der Bruder – die Brüder, jung – jünger, groß – größer, die Tür. <b>ß</b>: die Straße.</p>',()=>[
+ m('R','Welches Wort ist richtig geschrieben?',['die Strasse','die Straße','die Strase'],1,'Es heißt: die Straße.'),
+ m('R','Welcher Satz ist richtig geschrieben?',['Der hund spielt im Garten.','Der Hund spielt im Garten.','der Hund spielt im garten.'],1,'Satzanfang und Nomen schreiben wir groß.'),
+ f('R','der Apfel – die ___','Äpfel'),f('R','der Bruder – die ___','Brüder'),f('R','groß – ___ (mehr groß)','größer'),f('R','jung – ___ (mehr jung)','jünger'),
+ m('R','Welche Wörter sind Nomen? (Wähle das Nomen)',['laufen','Freundschaft','schnell'],1,'Freundschaft ist ein Nomen.'),
+ m('R','Welches Wort ist falsch geschrieben?',['Tür','Schüler','Tuer'],2,'Richtig: Tür.')]);
+
+/* ---------- Lesen ---------- */
+const say=(t,r)=>{if(!('speechSynthesis' in window))return alert('Dein Browser kann nicht vorlesen. Bitte lies laut oder lass dir den Text vorlesen.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=r;const v=(speechSynthesis.getVoices()||[]).find(v=>v.lang&&v.lang.startsWith('de'));if(v)u.voice=v;speechSynthesis.speak(u)};
+const ttsOK='speechSynthesis' in window;
+const rd=(t,note)=>{const d=h('div',{class:'txt'});d.innerHTML='<p>'+t+'</p><p><small>'+note+'</small></p>';d.append(h('button',{onclick:()=>say(t,.85)},'🔊 Vorlesen'),h('button',{onclick:()=>say(t,.6)},'🐢 Langsam'));return d};
+const T1='Ich heiße Mia und bin zehn Jahre alt. Ich gehe in die dritte Klasse. Um sieben Uhr stehe ich auf. Dann frühstücke ich mit meiner Mutter. Um acht Uhr beginnt die Schule. Mein Lieblingsfach ist Sachunterricht, weil wir dort viel über Tiere lernen. In der Pause spiele ich mit meiner Freundin Lena. Nach der Schule mache ich zuerst die Hausaufgaben. Am Nachmittag fahre ich mit dem Fahrrad in den Park.';
+sec('l1','Lesen: Mein Alltag','<p>Lies den Text. Du darfst ihn beim Antworten wieder lesen. Zum Üben kannst du auch Satz für Satz laut vorlesen.</p>',()=>[m('L','Wie alt ist Mia?',['neun','zehn','elf'],1),m('L','Wann steht Mia auf?',['um sechs Uhr','um sieben Uhr','um acht Uhr'],1),m('L','Mia spielt in der Pause allein.',TF,1,'Sie spielt mit Lena.'),m('L','Warum mag Mia Sachunterricht?',['Weil sie dort viel über Tiere lernt','Weil es keine Hausaufgaben gibt','Weil ihre Mutter dort ist'],0),f('L','Mit wem spielt Mia in der Pause?','Lena|mit Lena|mit ihrer Freundin Lena|ihrer Freundin Lena'),m('L','Was macht Mia nach der Schule zuerst?',['Sie fährt in den Park.','Sie macht die Hausaufgaben.','Sie frühstückt.'],1,'Das steht im Text: zuerst die Hausaufgaben.')],rd(T1,'Wörter: der Sachunterricht = school subject about nature and society; beginnen = to start.'));
+const T2='Am 24. Dezember feiern wir Weihnachten. Gestern haben mein Bruder Paul und ich den Weihnachtsbaum geschmückt. Wir haben Kerzen und Sterne an den Baum gehängt. Meine Oma hat Plätzchen gebacken. Sie schmecken super! Am Abend kommen auch mein Onkel und meine Tante. Wir essen zusammen und singen Lieder. Dann gibt es die Geschenke. Ich wünsche mir ein neues Fahrrad, aber vielleicht bekomme ich ein Buch. Das finde ich auch toll.';
+sec('l2','Lesen: Weihnachten mit meiner Familie','<p>Lies den Text und finde die Antworten.</p>',()=>[m('L','Worum geht es im Text?',['Um einen Schulausflug','Um Weihnachten mit der Familie','Um ein Fußballspiel'],1,'Hauptidee: Weihnachten mit der Familie.'),m('L','Wer hat Plätzchen gebacken?',['Paul','die Tante','die Oma'],2),m('L','Der Weihnachtsbaum ist schon geschmückt.',TF,0,'Gestern haben sie ihn geschmückt.'),m('L','Wer kommt am Abend?',['der Onkel und die Tante','die Lehrerin','der beste Freund'],0),f('L','Was wünscht sich das Kind?','ein neues Fahrrad|ein Fahrrad|Fahrrad|neues Fahrrad'),m('L','Was kann man vermuten? Das Kind …',['mag Bücher auch','mag Weihnachten nicht','hat keine Familie'],0,'Es sagt: „Das finde ich auch toll.“')],rd(T2,'Wörter: schmücken = decorate; wünschen = to wish; der Onkel = uncle; die Tante = aunt.'));
+
+/* ---------- Hören ---------- */
+const lis=(t)=>{const d=h('div');if(ttsOK){d.append(h('button',{onclick:()=>say(t,.9)},'▶ Abspielen'),h('button',{onclick:()=>say(t,.6)},'🐢 Langsam'),h('button',{onclick:()=>say(t,.9)},'🔁 Nochmal'))}else{const x=h('div',{class:'txt'},'Dein Browser hat keine Sprachausgabe. Ein Erwachsener kann den Text vorlesen. ');x.append(h('button',{onclick:e=>{e.target.replaceWith(h('i',{},t))}},'Text für Vorleser zeigen'));d.append(x)}
+ d.append(h('div',{class:'after'},'Text zum Nachlesen: '+t));return d};
+const H1='Lea: Hallo Tim! Wie war dein Wochenende? Tim: Super! Ich war am Samstag im Schwimmbad und bin zwei Stunden geschwommen. Lea: Toll! Mit wem warst du dort? Tim: Mit meinem Bruder Jonas. Am Sonntag haben wir Pizza gegessen. Lea: Mmm, lecker! Ich habe nur Hausaufgaben gemacht.';
+sec('h1','Hören: Zwei Kinder in der Schule','<p>Höre das Gespräch (so oft du willst). Den Text siehst du erst nach den Antworten.</p>',()=>[m('H','Wo war Tim am Samstag?',['im Park','im Schwimmbad','im Kino'],1),m('H','Tim war allein dort.',TF,1,'Er war mit seinem Bruder dort.'),f('H','Mit wem war Tim dort?','Jonas|mit Jonas|mit seinem Bruder|seinem Bruder|Bruder'),f('H','Am Sonntag haben sie ___ gegessen.','Pizza'),m('H','Was hat Lea gemacht?',['Sie hat Hausaufgaben gemacht.','Sie ist geschwommen.','Sie hat Pizza gegessen.'],0)],lis(H1));
+const H2='Anna: Ich freue mich auf Weihnachten! Ben: Ich auch. Ich schreibe einen Wunschzettel. Ich wünsche mir einen Fußball. Anna: Ich möchte ein Buch und eine Gitarre. Wir backen heute Plätzchen mit Oma. Ben: Cool! Darf ich mitkommen? Anna: Ja, natürlich! Um vier Uhr bei Oma.';
+sec('h2','Hören: Weihnachten','<p>Höre das Gespräch und beantworte die Fragen.</p>',()=>[m('H','Was wünscht sich Ben?',['ein Buch','einen Fußball','eine Gitarre'],1),m('H','Anna wünscht sich eine Gitarre.',TF,0),f('H','Was backen sie?','Plätzchen'),f('H','Wann treffen sie Oma?','um vier Uhr|um vier|vier Uhr|vier|um 4 Uhr|16 Uhr')],lis(H2));
+
+/* ---------- Sprechen ---------- */
+const WF=['Wer?','Was?','Wo?','Wann?','Warum?','Mit wem?','Wie fühlst du dich?'];
+const SPT=[{n:'Mein Hobby',q:['Was ist dein Hobby?','Seit wann machst du das?','Wie oft machst du es?','Wo machst du es?','Mit wem machst du es?','Warum gefällt es dir?'],s:'Mein Hobby ist … · Ich spiele … · Das macht mir Spaß, weil …',a:'Mein Hobby ist Fußball. Ich spiele zweimal pro Woche mit meinen Freunden. Wir trainieren im Park. Fußball macht mir Spaß, weil ich gerne mit anderen Kindern spiele. Wenn wir gewinnen, bin ich stolz.'},
+{n:'Meine Familie',q:['Wer gehört zu deiner Familie?','Wie heißen sie?','Wie alt sind sie?','Was macht ihr zusammen?','Wo seid ihr am Wochenende?','Warum magst du deine Familie?'],s:'Ich habe … · Mein Bruder heißt … · Wir spielen zusammen …',a:'Meine Familie ist nicht groß. Ich habe eine Mutter, einen Vater und einen Bruder. Mein Bruder heißt Paul und ist sieben Jahre alt. Am Wochenende spielen wir zusammen im Garten. Ich mag meine Familie, weil wir viel lachen.'},
+{n:'Mein Wochenende (Perfekt)',q:['Wann bist du aufgestanden?','Was hast du gemacht?','Wo warst du?','Mit wem hast du gespielt?','Was hast du gegessen?','Wie war das Wochenende?'],s:'Am Samstag bin ich … · Dann habe ich … gemacht · Das war toll, weil …',a:'Am Samstag bin ich um neun Uhr aufgestanden. Dann habe ich mit meinem Freund Fußball gespielt. Am Nachmittag haben wir Pizza gegessen. Am Sonntag bin ich mit meiner Familie in den Park gegangen. Das Wochenende war toll, weil wir viel Spaß hatten.'}];
+const CR=['Wortschatz','Grammatik','Satzbau','Flüssigkeit','Vollständigkeit der Ideen'];
+{const el=h('section',{class:'card',id:'sp'});el.append(h('h2',{},'Sprechen: Ideen finden'));
+ const i=h('div',{class:'intro'});i.innerHTML='<p>Du weißt nicht, was du sagen sollst? Beantworte der Reihe nach die 7 W-Fragen. Jede Antwort ist ein Satz – und schon hast du einen Text!</p><p>'+WF.map(w=>`<span class=chip>${w}</span>`).join('')+'</p><p>Ziel: 5–8 ganze Sätze. Diese App kann Sprechen <b>nicht automatisch</b> bewerten. Sprich laut und lass dich von einem Erwachsenen mit der Tabelle bewerten.</p>';el.append(i);
+ SPT.forEach((t,ti)=>{const d=h('div',{class:'q'});d.innerHTML=`<p class=qt>${t.n}</p><ul>${t.q.map(x=>`<li>${x}</li>`).join('')}</ul><p><b>Satzanfänge:</b> ${t.s}</p><details><summary>Beispielantwort zeigen</summary><p><i>${t.a}</i></p></details>`;
+  d.append(h('button',{onclick:()=>say(t.a,.85)},'🔊 Beispiel anhören'),h('p',{},'Bewertung (Eltern/Lehrkraft oder Selbsteinschätzung): 0 = noch nicht, 1 = teilweise, 2 = gut'));
+  const sels=CR.map(c=>{const s=h('select',{},h('option',{value:''},'–'),...[0,1,2].map(v=>h('option',{value:v},v)));d.append(h('div',{},c+': ',s));return s});
+  d.append(h('button',{onclick:e=>{if(sels.some(s=>s.value===''))return alert('Bitte alle Felder bewerten.');sels.forEach((s,j)=>rec('sp'+ti+'_'+j,'SP',t.n+' – '+CR[j],+s.value,2));e.target.textContent='✔ Gespeichert!'}},'Bewertung speichern'));el.append(d)});
+ $('#main').append(el);S.push({id:'sp',title:'Sprechen',el,pre:'sp'})}
+
+/* ---------- Schreiben ---------- */
+const WT=[{n:'Meine Familie',s:'Ich möchte über meine Familie schreiben. · Ich habe … · Ich finde das toll, weil … · Zum Schluss …',p:0},{n:'Mein Hobby',s:'Mein Lieblingshobby ist … · Ich finde das toll, weil … · Zum Schluss …',p:0},{n:'Mein Wochenende (Perfekt)',s:'Am Wochenende … · Letzte Woche … · Dann habe ich … · Ich bin … gegangen',p:1}];
+{const el=h('section',{class:'card',id:'wr'});el.append(h('h2',{},'Schreiben'));
+ const i=h('div',{class:'intro'});i.innerHTML='<p>Schreibe 40–80 Wörter: 1. Einleitung, 2. wichtige Infos, 3. Details und Gründe, 4. Schluss. Die App prüft Form und Rechtschreibung, aber nicht den Inhalt. Zeige deinen Text auch einem Erwachsenen.</p>';el.append(i);
+ WT.forEach((t,ti)=>{const d=h('div',{class:'q'}),ta=h('textarea',{placeholder:'Schreibe hier …'}),out=h('div');
+  d.append(h('p',{class:'qt'},t.n),h('p',{},'Satzanfänge: '+t.s),ta,h('button',{onclick:()=>{const x=ta.value.trim();if(!x)return;const w=x.split(/\s+/).length,ss=x.split(/(?<=[.!?])\s+/);
+   const cs=[['S',w>=40,`Mindestens 40 Wörter (du hast ${w}).`],['S',ss.every(s=>/^[A-ZÄÖÜ]/.test(s)),'Jeder Satz beginnt mit einem Großbuchstaben.'],['S',/[.!?]$/.test(x),'Der Text endet mit einem Satzzeichen.'],['R',!/\b(hund|katze|schule|freund|freundin|familie|fußball|mutter|vater|bruder|schwester|wochenende|park|pizza|buch|oma|opa)\b/.test(x),'Nomen sind großgeschrieben.'],
+   t.p?['VB',/\b(habe|hast|hat|haben|habt|bin|ist|sind)\b[^.!?]*\bge\w+(t|en)\b/i.test(x),'Du benutzt das Perfekt (z. B. habe gespielt).']:['G',/\bweil\b/i.test(x),'Du erklärst etwas mit „weil“.']];
+   out.innerHTML='';cs.forEach((c,j)=>{rec('wr'+ti+'_'+j,c[0],t.n+': '+c[2],c[1]?1:0,1);out.append(h('p',{class:c[1]?'fb ok':'fb no'},(c[1]?'✔ ':'✘ ')+c[2]))});out.append(h('p',{},'Du kannst den Text verbessern und nochmal prüfen.'))}},'Text prüfen'),out);el.append(d)});
+ $('#main').append(el);S.push({id:'wr',title:'Schreiben',el,pre:'wr'})}
+
+/* ---------- Abschlussbericht ---------- */
+const CAT={V:['Wortschatz','Wiederhole die Wortschatz-Karten und sprich die Artikel laut.'],VB:['Verben','Übe jeden Tag im Verbtraining 5 Verben: Präsens, Perfekt, Präteritum.'],G:['Grammatik','Wiederhole Satzbau (Verb an Position 2), nicht/kein und weil.'],L:['Lesen','Lies die Texte nochmal und unterstreiche die Antworten.'],H:['Hören','Höre die Gespräche langsam nochmal und mache Notizen.'],S:['Schreiben','Schreibe jede Woche einen kurzen Text und kontrolliere Großbuchstaben.'],SP:['Sprechen','Übe mit den 7 W-Fragen laut und lass dich bewerten.'],R:['Rechtschreibung','Übe Nomen, Umlaute und ß.']};
+const lvl=p=>p>=90?'Sehr gut!':p>=80?'Gut!':p>=70?'Auf einem guten Weg!':p>=60?'Weiter üben!':'Mehr Training empfohlen.';
+{const el=h('section',{class:'card',id:'rep'}),out=h('div');el.append(h('h2',{},'Abschlussbericht'),h('div',{class:'intro'},'Hier siehst du, wie du in jedem Bereich warst. Nur bearbeitete Bereiche werden bewertet.'),h('button',{onclick:()=>{
+  const st={};for(const k in R){const r=R[k];(st[r.c]=st[r.c]||{p:0,m:0,w:[]});st[r.c].p+=r.p;st[r.c].m+=r.m;if(r.p<r.m)st[r.c].w.push(r.q)}
+  let rows='',sc=[];for(const c in CAT){const s=st[c];if(!s){rows+=`<tr><td>${CAT[c][0]}</td><td colspan=5>noch nicht bearbeitet</td></tr>`;continue}const p=Math.round(s.p/s.m*100);sc.push([c,p]);
+   rows+=`<tr><td><b>${CAT[c][0]}</b></td><td>${s.m}</td><td>${s.p}</td><td>${s.m-s.p}</td><td>${p}%<div class=bar><i style="width:${p}%"></i></div></td><td>${lvl(p)}</td></tr>`}
+  out.innerHTML='<div class=tw><table><tr><th>Bereich</th><th>Aufgaben/Punkte</th><th>Richtig</th><th>Falsch</th><th>Ergebnis</th><th>Stufe</th></tr>'+rows+'</table></div>';
+  if(!sc.length){out.append('Bearbeite zuerst einige Übungen.');return}
+  sc.sort((a,b)=>b[1]-a[1]);const wk=sc.filter(x=>x[1]<80).reverse();
+  const box=h('div',{class:'intro'});box.innerHTML=`<p>⭐ Stärkster Bereich: <b>${CAT[sc[0][0]][0]}</b> (${sc[0][1]}%)<br>🎯 Schwächster Bereich: <b>${CAT[sc[sc.length-1][0]][0]}</b> (${sc[sc.length-1][1]}%)</p>`+
+   (wk.length?'<p><b>Dein Übungsplan:</b></p><ul>'+wk.map(x=>`<li><b>${CAT[x[0]][0]}:</b> ${CAT[x[0]][1]}<br><small>Zum Beispiel falsch: ${st[x[0]].w.slice(0,3).join(' | ')}</small></li>`).join('')+'</ul>':'<p>Super! Alle bearbeiteten Bereiche liegen bei 80% oder mehr. Weiter so!</p>')+'<p><small>Sprechen und Schreiben beruhen auf der Bewertung durch Erwachsene bzw. einer Formprüfung, nicht auf einer automatischen Sprachanalyse.</small></p>';out.append(box)}},'📊 Bericht erstellen'),h('button',{onclick:()=>window.print()},'🖨️ Drucken'),out);
+ $('#main').append(el);S.push({id:'rep',title:'Bericht',el,pre:'__none'})}
+
+/* ---------- Fortschritt ---------- */
+function upd(){let p=0,mm=0,done=0;for(const k in R){p+=R[k].p;mm+=R[k].m}
+ S.forEach(s=>{let dn;if(s.ids){const n=s.ids.filter(i=>R[i]).length;s.cnt.textContent=n+' / '+s.ids.length;dn=n==s.ids.length}else dn=Object.keys(R).some(k=>k.startsWith(s.pre));if(dn&&s.id!='rep')done++;s.el.querySelectorAll('.after').forEach(x=>x.style.display=dn?'block':'none')});
+ const tot=S.length-1;$('#pf').style.width=Math.round(done/tot*100)+'%';$('#st1').textContent=`Abschnitte ${done}/${tot} · ✔ ${p} · ✘ ${mm-p}`;
+ const vb=Object.values(R).filter(r=>r.c=='VB');const vp=vb.reduce((a,r)=>a+r.p,0);
+ const B=[[mm>=10,'🥉 Starter'],[mm>=40,'🥈 Fleißig'],[mm>=100,'🥇 Profi'],[vb.length>=15&&vp/vb.length>=.8,'🏆 Verb-Profi'],[done==tot,'🎓 Kurs geschafft']].filter(b=>b[0]).map(b=>b[1]);
+ $('#bd').textContent=B.join('  ');$('#badges').textContent=B.length?'Deine Abzeichen: '+B.join('  '):'Sammle Abzeichen, indem du Aufgaben löst!'}
+$('#toc').innerHTML=S.map(s=>`<a class=t href="#${s.id}">${s.title.replace(/^(\w+): /,'')}</a>`).join('');
+upd();
+</script></body></html>
